@@ -82,7 +82,7 @@ public @interface RequiresAthenzRole {
      * The required {@link TokenType}.
      */
     TokenType[] tokenType() default {
-            TokenType.ACCESS_TOKEN, TokenType.ATHENZ_ROLE_TOKEN, TokenType.YAHOO_ROLE_TOKEN
+            TokenType.ACCESS_TOKEN
     };
 
     /**
