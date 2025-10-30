@@ -1029,6 +1029,23 @@ final class AnnotatedValueResolver {
                 return true;
             }
         }
+
+        if (annotatedElement instanceof Parameter) {
+            final Parameter param = (Parameter) annotatedElement;
+            for (Annotation a : param.getAnnotatedType().getAnnotations()) {
+                if (a.annotationType().getName().endsWith(".Nullable")) {
+                    return true;
+                }
+            }
+        } else if (annotatedElement instanceof Field) {
+            final Field field = (Field) annotatedElement;
+            for (Annotation a : field.getAnnotatedType().getAnnotations()) {
+                if (a.annotationType().getName().endsWith(".Nullable")) {
+                    return true;
+                }
+            }
+        }
+
         return false;
     }
 
