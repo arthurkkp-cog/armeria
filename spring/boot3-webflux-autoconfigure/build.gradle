@@ -42,7 +42,7 @@ task generateSources(type: Copy) {
         // NB: Update `copyBoot3Sources` task in boot2-webflux-autoconfigure if a new file is added.
 
         // Copy from /internal/spring package.
-        include '**/AthenzSupport.java'
+        include '**/OAuth2Support.java'
         include '**/ArmeriaConfigurationNetUtil.java'
         include '**/ArmeriaConfigurationSettingsUtil.java'
         include '**/ArmeriaConfigurationUtil.java'
@@ -54,7 +54,7 @@ task generateSources(type: Copy) {
         include '**/*ArmeriaBeanPostProcessor*.java'
         include '**/ArmeriaServerConfigurator.java'
         include '**/ArmeriaSettings.java'
-        include '**/AthenzConfig.java'
+        include '**/OAuth2Config.java'
         include '**/DocServiceConfigurator.java'
         include '**/DropwizardExpositionService.java'
         include '**/DropwizardSupport.java'

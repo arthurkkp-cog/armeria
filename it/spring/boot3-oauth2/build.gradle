@@ -1,0 +1,11 @@
+dependencies {
+    implementation project(':spring:boot3-starter')
+    implementation project(':spring:boot3-actuator-starter')
+    implementation project(':oauth2')
+    implementation(libs.spring.boot3.starter.web) {
+        exclude group: 'org.springframework.boot', module: 'spring-boot-starter-tomcat'
+    }
+    implementation libs.spring6.web
+    testImplementation project(':oauth2')
+    testImplementation libs.spring.boot3.starter.test
+}
