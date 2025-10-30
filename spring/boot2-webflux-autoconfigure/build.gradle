@@ -37,7 +37,7 @@ dependencies {
 task copyBoot3Sources(type: Copy) {
     from("${rootProject.projectDir}/spring/boot3-autoconfigure/src/main/java") {
         // Copy from /internal/spring package.
-        include '**/AthenzSupport.java'
+        include '**/OAuth2Support.java'
         include '**/ArmeriaConfigurationNetUtil.java'
         include '**/ArmeriaConfigurationSettingsUtil.java'
         include '**/ArmeriaConfigurationUtil.java'
@@ -49,7 +49,7 @@ task copyBoot3Sources(type: Copy) {
         include '**/*ArmeriaBeanPostProcessor*.java'
         include '**/ArmeriaServerConfigurator.java'
         include '**/ArmeriaSettings.java'
-        include '**/AthenzConfig.java'
+        include '**/OAuth2Config.java'
         include '**/DocServiceConfigurator.java'
         include '**/DropwizardExpositionService.java'
         include '**/DropwizardSupport.java'

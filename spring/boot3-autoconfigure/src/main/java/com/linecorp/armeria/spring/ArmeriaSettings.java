@@ -69,11 +69,11 @@ import io.netty.channel.EventLoopGroup;
  *     port: 18080
  *     include: docs, health, metrics
  *   enable-auto-injection: true
- *   athenz:
- *     zts-uri: https://zts.example.com:4443
- *     domains: my-athenz-provider-domain
- *     athenz-private-key: /path/to/athenz_private.pem
- *     athenz-public-key: /path/to/athenz_public.pem
+ *   oauth2:
+ *     introspection-uri: https://auth.example.com/oauth2/introspect
+ *     client-id: my-client-id
+ *     client-secret: my-client-secret
+ *     realm: protected-resource
  * }</pre>
  */
 @ConfigurationProperties(prefix = "armeria")
@@ -634,11 +634,11 @@ public class ArmeriaSettings {
     private boolean enableAutoInjection;
 
     /**
-     * The Athenz configuration for the server.
+     * The OAuth2 configuration for the server.
      */
     @Nullable
     @NestedConfigurationProperty
-    private AthenzConfig athenz;
+    private OAuth2Config oauth2;
 
     /**
      * Returns the {@link Port}s of the {@link Server}.
@@ -1135,19 +1135,19 @@ public class ArmeriaSettings {
     }
 
     /**
-     * Returns the Athenz configuration for the server.
-     * If not set, Athenz will not be configured.
+     * Returns the OAuth2 configuration for the server.
+     * If not set, OAuth2 will not be configured.
      */
     @Nullable
-    public AthenzConfig getAthenz() {
-        return athenz;
+    public OAuth2Config getOAuth2() {
+        return oauth2;
     }
 
     /**
-     * Sets the Athenz configuration for the server.
-     * If not set, Athenz will not be configured.
+     * Sets the OAuth2 configuration for the server.
+     * If not set, OAuth2 will not be configured.
      */
-    public void setAthenz(@Nullable AthenzConfig athenz) {
-        this.athenz = athenz;
+    public void setOAuth2(@Nullable OAuth2Config oauth2) {
+        this.oauth2 = oauth2;
     }
 }

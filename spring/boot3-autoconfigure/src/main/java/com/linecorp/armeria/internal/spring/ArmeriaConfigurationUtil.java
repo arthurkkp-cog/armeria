@@ -233,15 +233,16 @@ public final class ArmeriaConfigurationUtil {
             }
         }
 
-        if (settings.getAthenz() != null) {
-            final String athenzServiceClass = "com.linecorp.armeria.server.athenz.AthenzService";
-            if (hasClass(athenzServiceClass)) {
-                dependencyInjector = AthenzSupport.injectAthenzDecorator(server, settings.getAthenz(),
+        if (settings.getOAuth2() != null) {
+            final String oauth2AuthorizerClass =
+                    "com.linecorp.armeria.server.auth.oauth2.OAuth2TokenIntrospectionAuthorizer";
+            if (hasClass(oauth2AuthorizerClass)) {
+                dependencyInjector = OAuth2Support.injectOAuth2Decorator(server, settings.getOAuth2(),
                                                                          dependencyInjector);
             } else {
                 throw new IllegalStateException(
-                        "'armeria.athenz' setting is defined but '" + athenzServiceClass + "' class is not " +
-                        "found. Please add the 'armeria-athenz' dependency to your project.");
+                        "'armeria.oauth2' setting is defined but '" + oauth2AuthorizerClass +
+                        "' class is not found. Please add the 'armeria-oauth2' dependency to your project.");
             }
         }
 
