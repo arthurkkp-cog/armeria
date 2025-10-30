@@ -57,7 +57,7 @@ public final class ClientOptions
      * The {@link ClientFactory} used for creating a client.
      */
     public static final ClientOption<ClientFactory> FACTORY =
-            ClientOption.define("FACTORY", ClientFactory.ofDefault());
+            ClientOption.define("FACTORY", Flags.defaultClientFactory());
 
     /**
      * The timeout of a socket write.

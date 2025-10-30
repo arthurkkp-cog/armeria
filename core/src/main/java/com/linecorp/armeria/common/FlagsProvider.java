@@ -32,6 +32,7 @@ import javax.net.ssl.SSLException;
 import com.github.benmanes.caffeine.cache.CaffeineSpec;
 
 import com.linecorp.armeria.client.ClientBuilder;
+import com.linecorp.armeria.client.ClientFactory;
 import com.linecorp.armeria.client.ClientFactoryBuilder;
 import com.linecorp.armeria.client.DnsResolverGroupBuilder;
 import com.linecorp.armeria.client.ResponseTimeoutMode;
@@ -531,6 +532,15 @@ public interface FlagsProvider {
      */
     @Nullable
     default Boolean defaultUseHttp1Pipelining() {
+        return null;
+    }
+
+    /**
+     * Returns the default {@link ClientFactory} implementation.
+     * If {@code null}, {@link ClientFactory#builder()} will be used to create the default factory.
+     */
+    @Nullable
+    default ClientFactory defaultClientFactory() {
         return null;
     }
 
