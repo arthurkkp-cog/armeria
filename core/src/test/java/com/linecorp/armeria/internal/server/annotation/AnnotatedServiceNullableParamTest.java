@@ -59,6 +59,11 @@ class AnnotatedServiceNullableParamTest {
                     return nullable(value);
                 }
 
+                @Get("/jspecify_nullable")
+                public String jspecifyNullable(@Param @org.jspecify.annotations.Nullable String value) {
+                    return firstNonNull(value, "unspecified");
+                }
+
                 @Get("/default")
                 public String defaultValue(@Param @Default("unspecified") String value) {
                     return value;
@@ -89,6 +94,11 @@ class AnnotatedServiceNullableParamTest {
                     return nullable(value);
                 }
 
+                @Get("/jspecify_nullable")
+                public String jspecifyNullable(@Header @org.jspecify.annotations.Nullable String value) {
+                    return firstNonNull(value, "unspecified");
+                }
+
                 @Get("/default")
                 public String defaultValue(@Header @Default("unspecified") String value) {
                     return value;
@@ -103,7 +113,8 @@ class AnnotatedServiceNullableParamTest {
     };
 
     @ParameterizedTest
-    @CsvSource({ "/nullable", "/jsr305_nullable", "/other_nullable", "/default", "/optional" })
+    @CsvSource({ "/nullable", "/jsr305_nullable", "/other_nullable", "/jspecify_nullable",
+                 "/default", "/optional" })
     void params(String path) {
         final BlockingWebClient client = BlockingWebClient.of(server.httpUri().resolve("/params"));
         assertThat(client.get(path + "?value=foo").contentUtf8()).isEqualTo("foo");
@@ -111,7 +122,8 @@ class AnnotatedServiceNullableParamTest {
     }
 
     @ParameterizedTest
-    @CsvSource({ "/nullable", "/jsr305_nullable", "/other_nullable", "/default", "/optional" })
+    @CsvSource({ "/nullable", "/jsr305_nullable", "/other_nullable", "/jspecify_nullable",
+                 "/default", "/optional" })
     void headers(String path) {
         final BlockingWebClient client = BlockingWebClient.of(server.httpUri().resolve("/headers"));
         assertThat(client.execute(RequestHeaders.of(HttpMethod.GET, path, "value", "foo"))
