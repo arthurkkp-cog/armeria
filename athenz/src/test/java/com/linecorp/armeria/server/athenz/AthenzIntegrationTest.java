@@ -47,6 +47,8 @@ import com.linecorp.armeria.server.ServerBuilder;
 import com.linecorp.armeria.server.ServerListener;
 import com.linecorp.armeria.testing.junit5.server.ServerExtension;
 
+import io.netty.util.AsciiString;
+
 @EnabledIfDockerAvailable
 class AthenzIntegrationTest {
 
@@ -108,6 +110,19 @@ class AthenzIntegrationTest {
                                                 .resource("files")
                                                 .policyConfig(new AthenzPolicyConfig(TEST_DOMAIN_NAME))
                                                 .newDecorator());
+
+            sb.service("/custom-header", (ctx, req) -> {
+                final String customHeader = req.headers().get(AsciiString.of("X-Custom-Auth"), "");
+                if (!customHeader.isEmpty()) {
+                    return HttpResponse.of("CustomHeader " + customHeader);
+                }
+                return HttpResponse.of(HttpStatus.INTERNAL_SERVER_ERROR);
+            });
+            sb.decorator("/custom-header", AthenzService.builder(ztsBaseClient)
+                                                        .action("obtain")
+                                                        .resource("files")
+                                                        .policyConfig(new AthenzPolicyConfig(TEST_DOMAIN_NAME))
+                                                        .newDecorator());
         }
     };
 
@@ -176,6 +191,28 @@ class AthenzIntegrationTest {
 
             final AggregatedHttpResponse response = client.get("/admin");
             assertThat(response.status()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        }
+    }
+
+    @EnumSource(TokenType.class)
+    @ParameterizedTest
+    void shouldUseCustomHeaderName(TokenType tokenType) {
+        try (ZtsBaseClient ztsBaseClient = athenzExtension.newZtsBaseClient(TEST_SERVICE)) {
+            final AsciiString customHeaderName = AsciiString.of("X-Custom-Auth");
+            final BlockingWebClient client =
+                    WebClient.builder(server.httpUri())
+                             .decorator(AthenzClient.newDecorator(ztsBaseClient, TEST_DOMAIN_NAME,
+                                                                  USER_ROLE, tokenType, customHeaderName))
+                             .responseTimeoutMillis(0)
+                             .build()
+                             .blocking();
+
+            final AggregatedHttpResponse response = client.get("/custom-header");
+            assertThat(response.status()).isEqualTo(HttpStatus.OK);
+            assertThat(response.contentUtf8()).startsWith("CustomHeader ");
+            if (tokenType == TokenType.ACCESS_TOKEN) {
+                assertThat(response.contentUtf8()).contains("Bearer ");
+            }
         }
     }
 }
