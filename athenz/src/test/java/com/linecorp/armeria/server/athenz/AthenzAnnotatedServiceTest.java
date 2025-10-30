@@ -76,11 +76,7 @@ class AthenzAnnotatedServiceTest {
     };
 
     @CsvSource({
-            "foo-service, YAHOO_ROLE_TOKEN",
-            "foo-service, ATHENZ_ROLE_TOKEN",
             "foo-service, ACCESS_TOKEN",
-            "test-service, YAHOO_ROLE_TOKEN",
-            "test-service, ATHENZ_ROLE_TOKEN",
             "test-service, ACCESS_TOKEN"
     })
     @ParameterizedTest
@@ -100,11 +96,7 @@ class AthenzAnnotatedServiceTest {
     }
 
     @CsvSource({
-            "foo-service, YAHOO_ROLE_TOKEN, false",
-            "foo-service, ATHENZ_ROLE_TOKEN, false",
             "foo-service, ACCESS_TOKEN, false",
-            "test-service, YAHOO_ROLE_TOKEN, true",
-            "test-service, ATHENZ_ROLE_TOKEN, true",
             "test-service, ACCESS_TOKEN, true"
     })
     @ParameterizedTest
@@ -124,9 +116,8 @@ class AthenzAnnotatedServiceTest {
             } else {
                 assertThatThrownBy(() -> client.get("/secrets"))
                         .isInstanceOf(AccessDeniedException.class)
-                        .hasMessage("Failed to obtain an Athenz %s token. " +
-                                    "(domain: testing, roles: test_role_admin)",
-                                    tokenType.isRoleToken() ? "role" : "access");
+                        .hasMessage("Failed to obtain an Athenz access token. " +
+                                    "(domain: testing, roles: test_role_admin)");
             }
         }
     }

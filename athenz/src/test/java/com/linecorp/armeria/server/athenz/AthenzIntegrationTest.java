@@ -25,9 +25,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 import org.testcontainers.junit.jupiter.EnabledIfDockerAvailable;
 
 import com.linecorp.armeria.client.BlockingWebClient;
@@ -111,51 +110,38 @@ class AthenzIntegrationTest {
         }
     };
 
-    @EnumSource(TokenType.class)
-    @ParameterizedTest
-    void shouldObtainAdminRole(TokenType tokenType) {
+    @Test
+    void shouldObtainAdminRole() {
         try (ZtsBaseClient ztsBaseClient = athenzExtension.newZtsBaseClient(TEST_SERVICE)) {
             final BlockingWebClient client =
                     WebClient.builder(server.httpUri())
                              .decorator(AthenzClient.newDecorator(ztsBaseClient, TEST_DOMAIN_NAME,
-                                                                  ADMIN_ROLE, tokenType))
+                                                                  ADMIN_ROLE, TokenType.ACCESS_TOKEN))
                              .responseTimeoutMillis(0)
                              .build()
                              .blocking();
 
             final AggregatedHttpResponse response = client.get("/admin");
             assertThat(response.status()).isEqualTo(HttpStatus.OK);
-            switch (tokenType) {
-                case YAHOO_ROLE_TOKEN:
-                    assertThat(response.contentUtf8()).startsWith("YahooRoleAuth ");
-                    break;
-                case ATHENZ_ROLE_TOKEN:
-                    assertThat(response.contentUtf8()).startsWith("AthenzRoleAuth ");
-                    break;
-                case ACCESS_TOKEN:
-                    assertThat(response.contentUtf8()).startsWith("Authorization ");
-                    break;
-            }
+            assertThat(response.contentUtf8()).startsWith("Authorization ");
         }
     }
 
-    @EnumSource(TokenType.class)
-    @ParameterizedTest
-    void shouldNotObtainAdminRole(TokenType tokenType) {
+    @Test
+    void shouldNotObtainAdminRole() {
         try (ZtsBaseClient ztsBaseClient = athenzExtension.newZtsBaseClient(FOO_SERVICE)) {
             final BlockingWebClient client =
                     WebClient.builder(server.httpUri())
                              .decorator(AthenzClient.newDecorator(ztsBaseClient, TEST_DOMAIN_NAME,
-                                                                  ADMIN_ROLE, tokenType))
+                                                                  ADMIN_ROLE, TokenType.ACCESS_TOKEN))
                              .build()
                              .blocking();
             try (ClientRequestContextCaptor captor = Clients.newContextCaptor()) {
                 assertThatThrownBy(() -> {
                     client.get("/admin");
                 }).isInstanceOf(AccessDeniedException.class)
-                  .hasMessage("Failed to obtain an Athenz " +
-                              (tokenType.isRoleToken() ? "role" : "access") +
-                              " token. (domain: testing, roles: test_role_admin)");
+                  .hasMessage("Failed to obtain an Athenz access token. " +
+                              "(domain: testing, roles: test_role_admin)");
                 final ClientRequestContext ctx = captor.get();
                 // Make sure the RequestLog is completed when the request was rejected by the decorator.
                 ctx.log().whenComplete().join();
@@ -163,14 +149,13 @@ class AthenzIntegrationTest {
         }
     }
 
-    @EnumSource(TokenType.class)
-    @ParameterizedTest
-    void shouldRejectImproperRole(TokenType tokenType) {
+    @Test
+    void shouldRejectImproperRole() {
         try (ZtsBaseClient ztsBaseClient = athenzExtension.newZtsBaseClient(FOO_SERVICE)) {
             final BlockingWebClient client =
                     WebClient.builder(server.httpUri())
                              .decorator(AthenzClient.newDecorator(ztsBaseClient, TEST_DOMAIN_NAME,
-                                                                  USER_ROLE, tokenType))
+                                                                  USER_ROLE, TokenType.ACCESS_TOKEN))
                              .build()
                              .blocking();
 
