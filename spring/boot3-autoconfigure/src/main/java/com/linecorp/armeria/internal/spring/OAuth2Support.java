@@ -60,7 +60,7 @@ final class OAuth2Support {
             final Object introspectClient = webClientOf.invoke(introspectionUri);
 
             final Class<?> clientAuthClass = Class.forName(
-                    "com.linecorp.armeria.client.auth.oauth2.ClientAuthentication", true, classLoader);
+                    "com.linecorp.armeria.common.auth.oauth2.ClientAuthentication", true, classLoader);
             final MethodHandle ofClientPassword = lookup.findStatic(
                     clientAuthClass, "ofClientPassword",
                     MethodType.methodType(clientAuthClass, String.class, String.class));
@@ -104,7 +104,12 @@ final class OAuth2Support {
                 final MethodHandle permittedScopeMethod = lookup.findVirtual(
                         authorizerBuilderClass, "permittedScope",
                         MethodType.methodType(authorizerBuilderClass, String[].class));
-                builder = permittedScopeMethod.invoke(builder, (Object) permittedScopes);
+                final java.util.List<Object> args = new java.util.ArrayList<>();
+                args.add(builder);
+                for (String scope : permittedScopes) {
+                    args.add(scope);
+                }
+                builder = permittedScopeMethod.invokeWithArguments(args);
             }
 
             final MethodHandle buildMethod = lookup.findVirtual(
@@ -116,6 +121,8 @@ final class OAuth2Support {
                     "com.linecorp.armeria.server.auth.AuthService", true, classLoader);
             final Class<?> authServiceBuilderClass = Class.forName(
                     "com.linecorp.armeria.server.auth.AuthServiceBuilder", true, classLoader);
+            final Class<?> authorizerInterfaceClass = Class.forName(
+                    "com.linecorp.armeria.server.auth.Authorizer", true, classLoader);
 
             final MethodHandle authServiceBuilderMethod = lookup.findStatic(
                     authServiceClass, "builder",
@@ -124,19 +131,19 @@ final class OAuth2Support {
 
             final MethodHandle addOAuth2Method = lookup.findVirtual(
                     authServiceBuilderClass, "addOAuth2",
-                    MethodType.methodType(authServiceBuilderClass, authorizerClass));
+                    MethodType.methodType(authServiceBuilderClass, authorizerInterfaceClass));
             authServiceBuilder = addOAuth2Method.invoke(authServiceBuilder, authorizer);
 
-            final Class<?> decoratorFactoryClass = Class.forName(
-                    "com.linecorp.armeria.server.DecoratingHttpServiceFunction", true, classLoader);
+            final Class<?> functionClass = Class.forName(
+                    "java.util.function.Function", true, classLoader);
             final MethodHandle newDecoratorMethod = lookup.findVirtual(
                     authServiceBuilderClass, "newDecorator",
-                    MethodType.methodType(decoratorFactoryClass));
+                    MethodType.methodType(functionClass));
             final Object decorator = newDecoratorMethod.invoke(authServiceBuilder);
 
             final MethodHandle decoratorMethod = lookup.findVirtual(
                     ServerBuilder.class, "decorator",
-                    MethodType.methodType(ServerBuilder.class, decoratorFactoryClass));
+                    MethodType.methodType(ServerBuilder.class, functionClass));
             decoratorMethod.invoke(sb, decorator);
 
             return dependencyInjector;
