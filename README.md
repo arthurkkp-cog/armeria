@@ -41,3 +41,5 @@ See [the complete list of our contributors](https://github.com/line/armeria/cont
   title="Contributors"
   alt="Contributors"
 />
+
+<!-- Verification comment for repo access test -->
