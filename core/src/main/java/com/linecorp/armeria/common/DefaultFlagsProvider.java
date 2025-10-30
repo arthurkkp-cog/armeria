@@ -26,6 +26,7 @@ import java.util.function.Predicate;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableSet;
 
+import com.linecorp.armeria.client.ClientFactory;
 import com.linecorp.armeria.client.ResponseTimeoutMode;
 import com.linecorp.armeria.common.util.Sampler;
 import com.linecorp.armeria.common.util.TlsEngineType;
@@ -530,5 +531,10 @@ final class DefaultFlagsProvider implements FlagsProvider {
     @Override
     public Boolean annotatedServiceContentLogging() {
         return true;
+    }
+
+    @Override
+    public ClientFactory defaultClientFactory() {
+        return ClientFactory.builder().build();
     }
 }

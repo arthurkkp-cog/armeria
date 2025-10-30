@@ -26,6 +26,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -46,6 +47,7 @@ import com.google.common.base.CharMatcher;
 import com.google.common.collect.ImmutableList;
 
 import com.linecorp.armeria.client.ClientBuilder;
+import com.linecorp.armeria.client.ClientFactory;
 import com.linecorp.armeria.client.ClientFactoryBuilder;
 import com.linecorp.armeria.client.DnsResolverGroupBuilder;
 import com.linecorp.armeria.client.Endpoint;
@@ -455,6 +457,9 @@ public final class Flags {
 
     private static final boolean ANNOTATED_SERVICE_CONTENT_LOGGING =
             getValue(FlagsProvider::annotatedServiceContentLogging, "annotatedServiceContentLogging");
+
+    @Nullable
+    private static volatile ClientFactory defaultClientFactory;
 
     /**
      * Returns the specification of the {@link Sampler} that determines whether to retain the stack
@@ -1701,6 +1706,21 @@ public final class Flags {
      */
     public static boolean annotatedServiceContentLogging() {
         return ANNOTATED_SERVICE_CONTENT_LOGGING;
+    }
+
+    /**
+     * Returns the default {@link ClientFactory} implementation.
+     */
+    public static ClientFactory defaultClientFactory() {
+        if (defaultClientFactory == null) {
+            synchronized (Flags.class) {
+                if (defaultClientFactory == null) {
+                    defaultClientFactory = getValue(FlagsProvider::defaultClientFactory,
+                                                      "defaultClientFactory", Objects::nonNull);
+                }
+            }
+        }
+        return defaultClientFactory;
     }
 
     @Nullable
