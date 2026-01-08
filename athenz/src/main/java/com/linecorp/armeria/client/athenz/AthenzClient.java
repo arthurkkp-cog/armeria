@@ -60,6 +60,22 @@ import com.linecorp.armeria.common.util.Exceptions;
  *   ...
  *   .build();
  * }</pre>
+ *
+ * <p>Example usage with direct TokenClient access:
+ * <pre>{@code
+ * // Create a token client directly
+ * TokenClient tokenClient = AthenzClient.newRoleTokenClient(ztsBaseClient, "my-domain",
+ *                                                           ImmutableList.of("admin"),
+ *                                                           Duration.ofMinutes(10));
+ *
+ * // Get token directly
+ * CompletableFuture<String> tokenFuture = tokenClient.getToken();
+ *
+ * // Or use with decorator
+ * WebClient.builder()
+ *          .decorator(AthenzClient.newDecorator(tokenClient, TokenType.ROLE_TOKEN))
+ *          .build();
+ * }</pre>
  */
 @UnstableApi
 public final class AthenzClient extends SimpleDecoratingHttpClient {
@@ -132,6 +148,64 @@ public final class AthenzClient extends SimpleDecoratingHttpClient {
                                             tokenType, refreshBefore);
     }
 
+    /**
+     * Returns a new {@link HttpClient} decorator that uses the provided {@link TokenClient}
+     * to obtain Athenz tokens and adds them to the request headers.
+     *
+     * @param tokenClient the token client to use for obtaining tokens
+     * @param tokenType the type of Athenz token being obtained
+     * @return a new decorator function
+     */
+    @UnstableApi
+    public static Function<HttpClient, AthenzClient> newDecorator(TokenClient tokenClient,
+                                                                  TokenType tokenType) {
+        requireNonNull(tokenClient, "tokenClient");
+        requireNonNull(tokenType, "tokenType");
+        return delegate -> new AthenzClient(delegate, tokenClient, tokenType);
+    }
+
+    /**
+     * Creates a new {@link TokenClient} for obtaining Athenz role tokens.
+     *
+     * @param ztsBaseClient the ZTS base client to use to communicate with the ZTS server
+     * @param domainName the Athenz domain name
+     * @param roleNames the list of Athenz role names
+     * @param refreshBefore the duration before the token expires to refresh it
+     * @return a new TokenClient instance
+     */
+    @UnstableApi
+    public static TokenClient newRoleTokenClient(ZtsBaseClient ztsBaseClient,
+                                                 String domainName,
+                                                 List<String> roleNames,
+                                                 Duration refreshBefore) {
+        requireNonNull(ztsBaseClient, "ztsBaseClient");
+        requireNonNull(domainName, "domainName");
+        requireNonNull(roleNames, "roleNames");
+        requireNonNull(refreshBefore, "refreshBefore");
+        return new RoleTokenClient(ztsBaseClient, domainName, ImmutableList.copyOf(roleNames), refreshBefore);
+    }
+
+    /**
+     * Creates a new {@link TokenClient} for obtaining Athenz access tokens.
+     *
+     * @param ztsBaseClient the ZTS base client to use to communicate with the ZTS server
+     * @param domainName the Athenz domain name
+     * @param roleNames the list of Athenz role names
+     * @param refreshBefore the duration before the token expires to refresh it
+     * @return a new TokenClient instance
+     */
+    @UnstableApi
+    public static TokenClient newAccessTokenClient(ZtsBaseClient ztsBaseClient,
+                                                   String domainName,
+                                                   List<String> roleNames,
+                                                   Duration refreshBefore) {
+        requireNonNull(ztsBaseClient, "ztsBaseClient");
+        requireNonNull(domainName, "domainName");
+        requireNonNull(roleNames, "roleNames");
+        requireNonNull(refreshBefore, "refreshBefore");
+        return new AccessTokenClient(ztsBaseClient, domainName, ImmutableList.copyOf(roleNames), refreshBefore);
+    }
+
     private final TokenType tokenType;
     private final TokenClient tokenClient;
 
@@ -144,6 +218,12 @@ public final class AthenzClient extends SimpleDecoratingHttpClient {
         } else {
             tokenClient = new AccessTokenClient(ztsBaseClient, domainName, roleNames, refreshBefore);
         }
+    }
+
+    private AthenzClient(HttpClient delegate, TokenClient tokenClient, TokenType tokenType) {
+        super(delegate);
+        this.tokenType = requireNonNull(tokenType, "tokenType");
+        this.tokenClient = requireNonNull(tokenClient, "tokenClient");
     }
 
     @Override

@@ -28,12 +28,17 @@ import com.linecorp.armeria.client.WebClient;
 import com.linecorp.armeria.client.WebClientRequestPreparation;
 import com.linecorp.armeria.common.HttpStatus;
 import com.linecorp.armeria.common.annotation.Nullable;
+import com.linecorp.armeria.common.annotation.UnstableApi;
 import com.linecorp.armeria.common.athenz.AccessDeniedException;
 import com.linecorp.armeria.common.util.AsyncLoader;
 import com.linecorp.armeria.common.util.Exceptions;
 import com.linecorp.armeria.common.util.UnmodifiableFuture;
 
-final class RoleTokenClient implements TokenClient {
+/**
+ * A {@link TokenClient} implementation that obtains Athenz role tokens.
+ */
+@UnstableApi
+public final class RoleTokenClient implements TokenClient {
 
     static final Joiner ROLE_JOINER = Joiner.on(",");
 
