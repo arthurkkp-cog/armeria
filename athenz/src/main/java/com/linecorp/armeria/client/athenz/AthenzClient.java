@@ -132,6 +132,77 @@ public final class AthenzClient extends SimpleDecoratingHttpClient {
                                             tokenType, refreshBefore);
     }
 
+    /**
+     * Returns a new {@link TokenClient} that obtains an Athenz token for the specified domain.
+     * This allows direct access to token fetching functionality without using the HTTP decorator pattern.
+     *
+     * @param ztsBaseClient the ZTS base client to use to communicate with the ZTS server
+     * @param domainName the Athenz domain name
+     * @param tokenType the type of Athenz token to obtain
+     * @return a new {@link TokenClient} instance
+     */
+    public static TokenClient newTokenClient(ZtsBaseClient ztsBaseClient, String domainName,
+                                             TokenType tokenType) {
+        return newTokenClient(ztsBaseClient, domainName, ImmutableList.of(), tokenType);
+    }
+
+    /**
+     * Returns a new {@link TokenClient} that obtains an Athenz token for the specified domain and role name.
+     * This allows direct access to token fetching functionality without using the HTTP decorator pattern.
+     *
+     * @param ztsBaseClient the ZTS base client to use to communicate with the ZTS server
+     * @param domainName the Athenz domain name
+     * @param roleName the Athenz role name
+     * @param tokenType the type of Athenz token to obtain
+     * @return a new {@link TokenClient} instance
+     */
+    public static TokenClient newTokenClient(ZtsBaseClient ztsBaseClient, String domainName,
+                                             String roleName, TokenType tokenType) {
+        return newTokenClient(ztsBaseClient, domainName, ImmutableList.of(roleName), tokenType);
+    }
+
+    /**
+     * Returns a new {@link TokenClient} that obtains an Athenz token for the specified domain and role names.
+     * This allows direct access to token fetching functionality without using the HTTP decorator pattern.
+     *
+     * @param ztsBaseClient the ZTS base client to use to communicate with the ZTS server
+     * @param domainName the Athenz domain name
+     * @param roleNames the list of Athenz role names
+     * @param tokenType the type of Athenz token to obtain
+     * @return a new {@link TokenClient} instance
+     */
+    public static TokenClient newTokenClient(ZtsBaseClient ztsBaseClient, String domainName,
+                                             List<String> roleNames, TokenType tokenType) {
+        return newTokenClient(ztsBaseClient, domainName, roleNames, tokenType, DEFAULT_REFRESH_BEFORE);
+    }
+
+    /**
+     * Returns a new {@link TokenClient} that obtains an Athenz token for the specified domain and role names.
+     * This allows direct access to token fetching functionality without using the HTTP decorator pattern.
+     *
+     * @param ztsBaseClient the ZTS base client to use to communicate with the ZTS server
+     * @param domainName the Athenz domain name
+     * @param roleNames the list of Athenz role names
+     * @param tokenType the type of Athenz token to obtain
+     * @param refreshBefore the duration before the token expires to refresh it
+     * @return a new {@link TokenClient} instance
+     */
+    public static TokenClient newTokenClient(ZtsBaseClient ztsBaseClient, String domainName,
+                                             List<String> roleNames, TokenType tokenType,
+                                             Duration refreshBefore) {
+        requireNonNull(ztsBaseClient, "ztsBaseClient");
+        requireNonNull(domainName, "domainName");
+        requireNonNull(roleNames, "roleNames");
+        final ImmutableList<String> roleNames0 = ImmutableList.copyOf(roleNames);
+        requireNonNull(tokenType, "tokenType");
+        requireNonNull(refreshBefore, "refreshBefore");
+        if (tokenType.isRoleToken()) {
+            return new RoleTokenClient(ztsBaseClient, domainName, roleNames0, refreshBefore);
+        } else {
+            return new AccessTokenClient(ztsBaseClient, domainName, roleNames0, refreshBefore);
+        }
+    }
+
     private final TokenType tokenType;
     private final TokenClient tokenClient;
 

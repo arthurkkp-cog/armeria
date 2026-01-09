@@ -18,8 +18,25 @@ package com.linecorp.armeria.client.athenz;
 
 import java.util.concurrent.CompletableFuture;
 
-@FunctionalInterface
-interface TokenClient {
+import com.linecorp.armeria.common.annotation.UnstableApi;
 
+/**
+ * A client interface for obtaining Athenz tokens.
+ * This interface provides a simple way to fetch tokens asynchronously.
+ *
+ * @see RoleTokenClient
+ * @see AccessTokenClient
+ * @see AthenzClient#newTokenClient(ZtsBaseClient, String, com.linecorp.armeria.common.athenz.TokenType)
+ */
+@UnstableApi
+@FunctionalInterface
+public interface TokenClient {
+
+    /**
+     * Returns a {@link CompletableFuture} that will be completed with the Athenz token.
+     * The token is automatically cached and refreshed before it expires.
+     *
+     * @return a {@link CompletableFuture} containing the token string
+     */
     CompletableFuture<String> getToken();
 }
