@@ -132,6 +132,108 @@ public final class AthenzClient extends SimpleDecoratingHttpClient {
                                             tokenType, refreshBefore);
     }
 
+    /**
+     * Creates a new {@link TokenClient} for obtaining Athenz role tokens.
+     *
+     * @param ztsBaseClient the ZTS base client to use to communicate with the ZTS server
+     * @param domainName the Athenz domain name
+     */
+    public static TokenClient newRoleTokenClient(ZtsBaseClient ztsBaseClient, String domainName) {
+        return newRoleTokenClient(ztsBaseClient, domainName, ImmutableList.of());
+    }
+
+    /**
+     * Creates a new {@link TokenClient} for obtaining Athenz role tokens.
+     *
+     * @param ztsBaseClient the ZTS base client to use to communicate with the ZTS server
+     * @param domainName the Athenz domain name
+     * @param roleName the Athenz role name
+     */
+    public static TokenClient newRoleTokenClient(ZtsBaseClient ztsBaseClient, String domainName,
+                                                 String roleName) {
+        return newRoleTokenClient(ztsBaseClient, domainName, ImmutableList.of(roleName));
+    }
+
+    /**
+     * Creates a new {@link TokenClient} for obtaining Athenz role tokens.
+     *
+     * @param ztsBaseClient the ZTS base client to use to communicate with the ZTS server
+     * @param domainName the Athenz domain name
+     * @param roleNames the list of Athenz role names
+     */
+    public static TokenClient newRoleTokenClient(ZtsBaseClient ztsBaseClient, String domainName,
+                                                 List<String> roleNames) {
+        return newRoleTokenClient(ztsBaseClient, domainName, roleNames, DEFAULT_REFRESH_BEFORE);
+    }
+
+    /**
+     * Creates a new {@link TokenClient} for obtaining Athenz role tokens.
+     *
+     * @param ztsBaseClient the ZTS base client to use to communicate with the ZTS server
+     * @param domainName the Athenz domain name
+     * @param roleNames the list of Athenz role names
+     * @param refreshBefore the duration before the token expires to refresh it
+     */
+    public static TokenClient newRoleTokenClient(ZtsBaseClient ztsBaseClient, String domainName,
+                                                 List<String> roleNames, Duration refreshBefore) {
+        requireNonNull(ztsBaseClient, "ztsBaseClient");
+        requireNonNull(domainName, "domainName");
+        requireNonNull(roleNames, "roleNames");
+        requireNonNull(refreshBefore, "refreshBefore");
+        return new RoleTokenClient(ztsBaseClient, domainName, ImmutableList.copyOf(roleNames), refreshBefore);
+    }
+
+    /**
+     * Creates a new {@link TokenClient} for obtaining Athenz OAuth2 access tokens.
+     *
+     * @param ztsBaseClient the ZTS base client to use to communicate with the ZTS server
+     * @param domainName the Athenz domain name
+     */
+    public static TokenClient newAccessTokenClient(ZtsBaseClient ztsBaseClient, String domainName) {
+        return newAccessTokenClient(ztsBaseClient, domainName, ImmutableList.of());
+    }
+
+    /**
+     * Creates a new {@link TokenClient} for obtaining Athenz OAuth2 access tokens.
+     *
+     * @param ztsBaseClient the ZTS base client to use to communicate with the ZTS server
+     * @param domainName the Athenz domain name
+     * @param roleName the Athenz role name
+     */
+    public static TokenClient newAccessTokenClient(ZtsBaseClient ztsBaseClient, String domainName,
+                                                   String roleName) {
+        return newAccessTokenClient(ztsBaseClient, domainName, ImmutableList.of(roleName));
+    }
+
+    /**
+     * Creates a new {@link TokenClient} for obtaining Athenz OAuth2 access tokens.
+     *
+     * @param ztsBaseClient the ZTS base client to use to communicate with the ZTS server
+     * @param domainName the Athenz domain name
+     * @param roleNames the list of Athenz role names
+     */
+    public static TokenClient newAccessTokenClient(ZtsBaseClient ztsBaseClient, String domainName,
+                                                   List<String> roleNames) {
+        return newAccessTokenClient(ztsBaseClient, domainName, roleNames, DEFAULT_REFRESH_BEFORE);
+    }
+
+    /**
+     * Creates a new {@link TokenClient} for obtaining Athenz OAuth2 access tokens.
+     *
+     * @param ztsBaseClient the ZTS base client to use to communicate with the ZTS server
+     * @param domainName the Athenz domain name
+     * @param roleNames the list of Athenz role names
+     * @param refreshBefore the duration before the token expires to refresh it
+     */
+    public static TokenClient newAccessTokenClient(ZtsBaseClient ztsBaseClient, String domainName,
+                                                   List<String> roleNames, Duration refreshBefore) {
+        requireNonNull(ztsBaseClient, "ztsBaseClient");
+        requireNonNull(domainName, "domainName");
+        requireNonNull(roleNames, "roleNames");
+        requireNonNull(refreshBefore, "refreshBefore");
+        return new AccessTokenClient(ztsBaseClient, domainName, ImmutableList.copyOf(roleNames), refreshBefore);
+    }
+
     private final TokenType tokenType;
     private final TokenClient tokenClient;
 
