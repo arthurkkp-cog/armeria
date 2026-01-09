@@ -16,6 +16,14 @@
 
 /**
  * Provides the client-side classes and interfaces for <a href="https://www.athenz.io/">Athenz</a> integration.
+ *
+ * <p>This package provides two ways to use Athenz authentication:
+ * <ul>
+ *   <li>{@link com.linecorp.armeria.client.athenz.AthenzClient} - Decorator pattern for automatic token
+ *       injection into HTTP requests</li>
+ *   <li>{@link com.linecorp.armeria.client.athenz.TokenClient} - Direct token access for manual token
+ *       management and custom use cases</li>
+ * </ul>
  */
 @UnstableApi
 @NonNullByDefault
