@@ -16,6 +16,18 @@
 
 /**
  * Provides the client-side classes and interfaces for <a href="https://www.athenz.io/">Athenz</a> integration.
+ *
+ * <p>The main entry points are:
+ * <ul>
+ *   <li>{@link com.linecorp.armeria.client.athenz.AthenzClient} - An HTTP client decorator that automatically
+ *       adds Athenz tokens to request headers.</li>
+ *   <li>{@link com.linecorp.armeria.client.athenz.TokenClient} - A client interface for directly obtaining
+ *       Athenz tokens without using the HTTP decorator pattern. Use
+ *       {@link com.linecorp.armeria.client.athenz.AthenzClient#newTokenClient(ZtsBaseClient, String,
+ *       com.linecorp.armeria.common.athenz.TokenType)} to create an instance.</li>
+ *   <li>{@link com.linecorp.armeria.client.athenz.ZtsBaseClient} - A base client for communicating with
+ *       the Athenz ZTS server.</li>
+ * </ul>
  */
 @UnstableApi
 @NonNullByDefault
